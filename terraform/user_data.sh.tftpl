@@ -1,0 +1,39 @@
+#!/bin/bash
+set -euo pipefail
+
+curl --proto '=https' --tlsv1.2 -sSfL https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+
+install -d -o ec2-user -g ec2-user /opt/learning-app/src /opt/uv
+printf '%s' '${app_source_b64}' | base64 --decode > /opt/learning-app/src/app.py
+printf '%s' '${project_b64}' | base64 --decode > /opt/learning-app/pyproject.toml
+chown -R ec2-user:ec2-user /opt/learning-app /opt/uv
+
+runuser -u ec2-user -- env UV_PYTHON_INSTALL_DIR=/opt/uv/python /usr/local/bin/uv python install 3.13
+runuser -u ec2-user -- env UV_PYTHON_INSTALL_DIR=/opt/uv/python /usr/local/bin/uv sync \
+  --project /opt/learning-app \
+  --no-dev \
+  --no-install-project \
+  --python 3.13
+
+cat > /etc/systemd/system/learning-app.service <<'UNIT'
+[Unit]
+Description=FastAPI learning application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/opt/learning-app
+Environment=AWS_REGION=${aws_region}
+Environment=DYNAMODB_TABLE=${table_name}
+ExecStart=/opt/learning-app/.venv/bin/uvicorn src.app:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now learning-app.service
