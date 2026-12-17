@@ -2,6 +2,11 @@ name: 'Create env'
 
 on:
   workflow_dispatch:
+    inputs:
+      allowed_ingress_cidr:
+        description: "Client public IPv4 CIDR allowed to call the API (for example, 203.0.113.10/32)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -42,7 +47,7 @@ jobs:
 
     # Generates an execution plan for Terraform
     - name: Terraform Plan
-      run: cd terraform && terraform plan -input=false
+      run: cd terraform && terraform plan -input=false -var="allowed_ingress_cidr=${{ inputs.allowed_ingress_cidr }}"
 
     # - name: Terraform Apply
     #   if: github.ref == 'refs/heads/"main"' && github.event_name == 'push'
