@@ -47,5 +47,5 @@ jobs:
       run: cd terraform && terraform plan -input=false -var="allowed_ingress_cidr=${{ inputs.allowed_ingress_cidr }}"
 
     - name: Terraform Apply
-      if: github.ref == 'refs/heads/"main"' && github.event_name == 'push'
+      if: github.ref == 'refs/heads/"main"'
       run: cd terraform && terraform apply -auto-approve -input=false
