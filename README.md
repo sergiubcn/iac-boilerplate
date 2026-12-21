@@ -55,7 +55,7 @@ charges:
 
 ```sh
 cd terraform
-terraform destroy -var="allowed_ingress_cidr=YOUR_PUBLIC_IP/32"
+terraform destroy
 ```
 
 This deployment uses plain HTTP and has no authentication. Do not widen the

@@ -58,6 +58,7 @@ variable "dynamodb_table_name" {
 variable "allowed_ingress_cidr" {
   description = "Client IPv4 CIDR allowed to call the API (for example, your public IP with /32)."
   type        = string
+  default     = "127.0.0.1/32"
 
   validation {
     condition     = can(cidrnetmask(var.allowed_ingress_cidr)) && can(regex("/32$", var.allowed_ingress_cidr))
