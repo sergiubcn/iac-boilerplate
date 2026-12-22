@@ -24,5 +24,8 @@ jobs:
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v1
 
+    - name: Initialize Terraform
+      run: terraform -chdir=terraform init -backend=false -input=false -no-color
+
     - name: Run Terraform tests
-      run: cd terraform && terraform test -no-color
+      run: terraform -chdir=terraform test -no-color
